@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>심플 마케팅 용어 사전</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        
+        body {
+            font-family: 'Pretendard', sans-serif;
+        }
+        
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo, useEffect } = React;
+
+        // --- 아이콘 컴포넌트 (Lucide React 대신 SVG 직접 사용) ---
+        const Icons = {
+            Search: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            ),
+            BookOpen: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+            ),
+            BarChart2: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+            ),
+            Calculator: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="14"></line><line x1="16" y1="18" x2="16" y2="18"></line><line x1="8" y1="10" x2="8" y2="10"></line><line x1="8" y1="14" x2="8" y2="14"></line><line x1="8" y1="18" x2="8" y2="18"></line><line x1="12" y1="10" x2="12" y2="10"></line><line x1="12" y1="14" x2="12" y2="14"></line><line x1="12" y1="18" x2="12" y2="18"></line></svg>
+            ),
+            Target: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+            ),
+            Users: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            ),
+            TrendingUp: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+            ),
+            Lightbulb: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M12 2v1"></path><path d="M12 7a5 5 0 1 0-4.546 2.916"></path><path d="M19.07 4.93L17 7l-2.07-2.07"></path><path d="M4.93 4.93L7 7l-2.07 2.07"></path></svg>
+            ),
+            X: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            )
+        };
+
+        // --- 데이터 세팅 ---
+        const categories = [
+            { id: 'all', name: '전체 보기', icon: Icons.BookOpen },
+            { id: 'metric', name: '핵심 성과 지표', icon: Icons.BarChart2 },
+            { id: 'cost', name: '비용 및 과금', icon: Icons.Calculator },
+            { id: 'strategy', name: '마케팅 전략', icon: Icons.Target },
+            { id: 'user', name: '사용자 분석', icon: Icons.Users },
+            { id: 'digital', name: '디지털/Tech', icon: Icons.TrendingUp },
+        ];
+
+        const marketingTerms = [
+            // 성과 지표 (Metrics)
+            {
+                id: 1,
+                term: 'ROAS',
+                fullName: 'Return On Ad Spend',
+                category: 'metric',
+                definition: '광고비 대비 매출액을 나타내는 지표로, 광고 캠페인의 효율성을 직접적으로 측정합니다.',
+                formula: '(광고를 통한 매출 ÷ 광고비) × 100',
+                tip: 'ROAS가 높을수록 좋지만, 무조건 높다고 이익이 남는 것은 아닙니다. 마진율을 고려해야 합니다.',
+                importance: 'High'
+            },
+            {
+                id: 2,
+                term: 'ROI',
+                fullName: 'Return On Investment',
+                category: 'metric',
+                definition: '투자 대비 수익률을 의미하며, 광고비뿐만 아니라 원가, 인건비 등 제반 비용을 포함한 전체 투자 효율을 측정합니다.',
+                formula: '(순이익 ÷ 총 투자비용) × 100',
+                tip: 'ROAS는 매출 중심이지만, ROI는 실제 기업이 가져가는 "순수익" 중심의 지표입니다.',
+                importance: 'High'
+            },
+            {
+                id: 3,
+                term: 'CTR',
+                fullName: 'Click Through Rate',
+                category: 'metric',
+                definition: '광고 노출 횟수 대비 클릭이 일어난 비율(클릭률)입니다.',
+                formula: '(클릭 수 ÷ 노출 수) × 100',
+                tip: 'CTR이 낮다면 광고 소재(이미지, 카피)가 매력적이지 않거나 타겟팅이 잘못되었을 가능성이 큽니다.',
+                importance: 'Medium'
+            },
+            {
+                id: 4,
+                term: 'CVR',
+                fullName: 'Conversion Rate',
+                category: 'metric',
+                definition: '광고를 클릭하여 들어온 방문자가 구매, 회원가입 등 목표 행동(전환)을 한 비율입니다.',
+                formula: '(전환 수 ÷ 유입 수) × 100',
+                tip: 'CVR이 낮다면 상세 페이지의 설득력이 부족하거나, 결제 과정이 불편하지 않은지 점검해야 합니다.',
+                importance: 'High'
+            },
+
+            // 비용 및 과금 (Cost)
+            {
+                id: 5,
+                term: 'CPC',
+                fullName: 'Cost Per Click',
+                category: 'cost',
+                definition: '클릭이 발생할 때마다 비용이 과금되는 방식, 또는 클릭 1회당 소요된 평균 비용입니다.',
+                formula: '총 광고비 ÷ 클릭 수',
+                tip: '네이버 파워링크(검색광고)가 대표적인 CPC 방식입니다. 경쟁이 치열할수록 단가가 올라갑니다.',
+                importance: 'High'
+            },
+            {
+                id: 6,
+                term: 'CPM',
+                fullName: 'Cost Per Mille',
+                category: 'cost',
+                definition: '광고 1,000회 노출당 소요되는 비용입니다. 주로 브랜드 인지도를 높이는 캠페인에서 사용됩니다.',
+                formula: '(총 광고비 ÷ 총 노출 수) × 1,000',
+                tip: '클릭보다는 최대한 많은 사람에게 우리 브랜드를 "보여주는 것"이 목표일 때 효율적입니다.',
+                importance: 'Medium'
+            },
+            {
+                id: 7,
+                term: 'CPA',
+                fullName: 'Cost Per Action',
+                category: 'cost',
+                definition: '광고주가 설정한 특정 행동(회원가입, 설문참여, 구매 등)이 발생했을 때 과금되는 방식입니다.',
+                formula: '총 광고비 ÷ 전환 행동 수',
+                tip: '실질적인 성과가 났을 때만 비용을 지불하므로 광고주에게 유리하지만, 매체 단가가 높은 편입니다.',
+                importance: 'Medium'
+            },
+            {
+                id: 8,
+                term: 'CAC',
+                fullName: 'Customer Acquisition Cost',
+                category: 'cost',
+                definition: '신규 고객 1명을 획득하는 데 들어가는 총 마케팅 및 영업 비용입니다.',
+                formula: '총 마케팅 비용 ÷ 신규 고객 수',
+                tip: 'CAC가 LTV(고객 생애 가치)보다 낮아야 비즈니스가 지속 가능합니다. (LTV > CAC)',
+                importance: 'High'
+            },
+
+            // 마케팅 전략 (Strategy)
+            {
+                id: 9,
+                term: 'STP',
+                fullName: 'Segmentation, Targeting, Positioning',
+                category: 'strategy',
+                definition: '시장을 세분화(S)하고, 목표 타겟을 선정(T)한 뒤, 그들의 마음에 브랜드를 인식시키는(P) 전략입니다.',
+                formula: null,
+                tip: '모든 사람을 만족시키려 하면 아무도 만족시킬 수 없습니다. "누구에게" 팔 것인지 명확히 하세요.',
+                importance: 'High'
+            },
+            {
+                id: 10,
+                term: '4P Mix',
+                fullName: 'Product, Price, Place, Promotion',
+                category: 'strategy',
+                definition: '마케팅의 핵심 요소 4가지(제품, 가격, 유통, 촉진)를 조합하여 전략을 수립하는 프레임워크입니다.',
+                formula: null,
+                tip: '최근에는 소비자 중심의 4C(Customer, Cost, Convenience, Communication) 개념으로 확장되었습니다.',
+                importance: 'High'
+            },
+            {
+                id: 11,
+                term: 'AARRR',
+                fullName: 'Acquisition, Activation, Retention, Revenue, Referral',
+                category: 'strategy',
+                definition: '해적 지표라고도 불리며, 스타트업 성장을 위한 5단계 고객 생애 주기 분석 프레임워크입니다.',
+                formula: null,
+                tip: '단순 유입(Acquisition)보다 사용자가 서비스를 계속 쓰는 유지(Retention) 단계가 성장의 핵심입니다.',
+                importance: 'Medium'
+            },
+            {
+                id: 12,
+                term: 'Funnel',
+                fullName: 'Marketing Funnel',
+                category: 'strategy',
+                definition: '고객이 제품을 인지하고 구매에 이르기까지의 과정을 깔때기 모양으로 도식화한 모델입니다.',
+                formula: null,
+                tip: '각 단계(인지-흥미-고려-구매)마다 이탈률을 줄이는 것이 퍼널 최적화의 목표입니다.',
+                importance: 'Medium'
+            },
+
+            // 사용자 분석 (User)
+            {
+                id: 13,
+                term: 'LTV',
+                fullName: 'Lifetime Value',
+                category: 'user',
+                definition: '한 명의 고객이 서비스 이용을 중단할 때까지 기업에 지불하는 총 이익의 합계(고객 생애 가치)입니다.',
+                formula: '평균 구매 단가 × 평균 구매 빈도 × 고객 수명',
+                tip: '충성 고객을 늘려 LTV를 높이는 것이 신규 고객 유치보다 비용 효율적일 수 있습니다.',
+                importance: 'High'
+            },
+            {
+                id: 14,
+                term: 'DAU / MAU',
+                fullName: 'Daily / Monthly Active Users',
+                category: 'user',
+                definition: '일간(DAU) 혹은 월간(MAU) 순수 활동 사용자 수입니다.',
+                formula: null,
+                tip: '앱 비즈니스에서 서비스의 활성도를 측정하는 가장 기본적인 지표입니다.',
+                importance: 'Medium'
+            },
+            {
+                id: 15,
+                term: 'Retention',
+                fullName: 'Retention Rate',
+                category: 'user',
+                definition: '재방문율 또는 잔존율. 특정 시점에 방문한 유저가 이후에도 계속 서비스를 이용하는 비율입니다.',
+                formula: null,
+                tip: '리텐션이 낮으면 "밑 빠진 독에 물 붓기"와 같습니다. 신규 유입보다 중요한 것이 리텐션 방어입니다.',
+                importance: 'High'
+            },
+
+            // 디지털/Tech (Digital)
+            {
+                id: 16,
+                term: 'SEO',
+                fullName: 'Search Engine Optimization',
+                category: 'digital',
+                definition: '검색엔진 최적화. 검색 결과 상단에 웹사이트가 노출되도록 테크니컬 및 콘텐츠를 최적화하는 작업입니다.',
+                formula: null,
+                tip: '광고비 없이 자연 유입(Organic Traffic)을 늘릴 수 있는 가장 강력한 방법입니다.',
+                importance: 'High'
+            },
+            {
+                id: 17,
+                term: 'CRM',
+                fullName: 'Customer Relationship Management',
+                category: 'digital',
+                definition: '고객 데이터를 분석하여 맞춤형 메시지나 혜택을 제공함으로써 관계를 강화하는 마케팅입니다.',
+                formula: null,
+                tip: '개인화된 메시지(카카오 알림톡, 앱 푸시 등)를 통해 구매 전환과 재구매를 유도합니다.',
+                importance: 'Medium'
+            },
+            {
+                id: 18,
+                term: 'GA',
+                fullName: 'Google Analytics',
+                category: 'digital',
+                definition: '구글에서 제공하는 웹 로그 분석 툴로, 방문자의 유입 경로와 행동 데이터를 추적합니다.',
+                formula: null,
+                tip: '데이터 기반 마케팅을 하려면 GA와 같은 분석 툴 사용 능력은 필수입니다.',
+                importance: 'Medium'
+            },
+        ];
+
+        // --- 컴포넌트 ---
+        
+        const TermCard = ({ item }) => {
+            const getCategoryColor = (cat) => {
+                switch (cat) {
+                    case 'metric': return 'bg-blue-50 text-blue-600 border-blue-100';
+                    case 'cost': return 'bg-red-50 text-red-600 border-red-100';
+                    case 'strategy': return 'bg-purple-50 text-purple-600 border-purple-100';
+                    case 'user': return 'bg-green-50 text-green-600 border-green-100';
+                    case 'digital': return 'bg-indigo-50 text-indigo-600 border-indigo-100';
+                    default: return 'bg-gray-50 text-gray-600';
+                }
+            };
+
+            const getCategoryName = (catId) => {
+                return categories.find(c => c.id === catId)?.name || '';
+            };
+
+            return (
+                <div className="group bg-white rounded-2xl border border-slate-200 p-6 hover:shadow-xl hover:border-blue-200 transition-all duration-300 flex flex-col h-full relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-slate-50 to-slate-100 rounded-bl-full -mr-8 -mt-8 z-0 opacity-50 group-hover:scale-110 transition-transform"></div>
+
+                    <div className="relative z-10 flex flex-col h-full">
+                        <div className="flex justify-between items-start mb-3">
+                            <span className={`px-2.5 py-1 rounded-md text-xs font-bold border ${getCategoryColor(item.category)}`}>
+                                {getCategoryName(item.category)}
+                            </span>
+                            {item.importance === 'High' && (
+                                <span className="flex items-center text-xs font-semibold text-amber-500">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1 animate-pulse"></span>
+                                    필수
+                                </span>
+                            )}
+                        </div>
+
+                        <h2 className="text-2xl font-bold text-slate-800 mb-1 tracking-tight group-hover:text-blue-600 transition-colors">
+                            {item.term}
+                        </h2>
+                        <p className="text-sm text-slate-400 font-medium mb-4">{item.fullName}</p>
+                        
+                        <div className="flex-grow">
+                            <p className="text-slate-600 leading-relaxed text-sm mb-4">
+                                {item.definition}
+                            </p>
+                            
+                            {item.formula && (
+                                <div className="bg-slate-50 rounded-lg p-3 mb-4 border border-slate-100">
+                                    <div className="flex items-center gap-2 text-xs text-slate-400 font-bold uppercase mb-1">
+                                        <Icons.Calculator size={12} />
+                                        Formula
+                                    </div>
+                                    <p className="font-mono text-sm text-slate-700 font-semibold text-center py-1">
+                                        {item.formula}
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="mt-4 pt-4 border-t border-slate-100">
+                            <div className="flex items-start gap-2">
+                                <div className="mt-0.5 text-amber-500 flex-shrink-0">
+                                    <Icons.Lightbulb size={16} />
+                                </div>
+                                <p className="text-xs text-slate-500 leading-snug bg-amber-50/50 p-2 rounded-lg w-full">
+                                    <span className="font-bold text-amber-700 block mb-1">실무 Tip</span>
+                                    {item.tip}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [searchTerm, setSearchTerm] = useState('');
+            const [selectedCategory, setSelectedCategory] = useState('all');
+
+            const filteredTerms = useMemo(() => {
+                return marketingTerms.filter((item) => {
+                    const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
+                    const matchesSearch = 
+                        item.term.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                        item.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                        item.definition.includes(searchTerm);
+                    return matchesCategory && matchesSearch;
+                });
+            }, [searchTerm, selectedCategory]);
+
+            return (
+                <div className="min-h-screen bg-slate-50 font-sans text-slate-800">
+                    {/* 헤더 영역 */}
+                    <header className="sticky top-0 z-10 bg-white border-b border-slate-200 shadow-sm">
+                        <div className="max-w-6xl mx-auto px-4 py-4">
+                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div className="flex items-center gap-2">
+                                    <div className="bg-blue-600 text-white p-2 rounded-lg">
+                                        <Icons.Lightbulb size={24} />
+                                    </div>
+                                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+                                        마케터의 <span className="text-blue-600">용어 사전</span>
+                                    </h1>
+                                </div>
+                                
+                                {/* 검색바 */}
+                                <div className="relative w-full md:w-96">
+                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <Icons.Search size={18} className="text-slate-400" />
+                                    </div>
+                                    <input
+                                        type="text"
+                                        placeholder="용어, 뜻, 공식 검색..."
+                                        className="w-full pl-10 pr-4 py-2.5 bg-slate-100 border-transparent rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none text-sm"
+                                        value={searchTerm}
+                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                    />
+                                    {searchTerm && (
+                                        <button 
+                                            onClick={() => setSearchTerm('')}
+                                            className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+                                        >
+                                            <Icons.X size={16} />
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* 카테고리 필터 */}
+                            <div className="mt-6 flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                                {categories.map((cat) => {
+                                    const Icon = cat.icon;
+                                    const isActive = selectedCategory === cat.id;
+                                    return (
+                                        <button
+                                            key={cat.id}
+                                            onClick={() => setSelectedCategory(cat.id)}
+                                            className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-200 ${
+                                                isActive
+                                                    ? 'bg-slate-800 text-white shadow-md transform scale-105'
+                                                    : 'bg-white text-slate-500 hover:bg-slate-100 border border-slate-200'
+                                            }`}
+                                        >
+                                            <Icon size={16} />
+                                            {cat.name}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* 메인 컨텐츠 영역 */}
+                    <main className="max-w-6xl mx-auto px-4 py-8">
+                        {filteredTerms.length === 0 ? (
+                            <div className="flex flex-col items-center justify-center py-20 text-center">
+                                <div className="text-slate-300 mb-4">
+                                    <Icons.Search size={64} />
+                                </div>
+                                <h3 className="text-xl font-semibold text-slate-600">검색 결과가 없습니다.</h3>
+                                <p className="text-slate-400 mt-2">다른 검색어나 카테고리를 선택해보세요.</p>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                {filteredTerms.map((item) => (
+                                    <TermCard key={item.id} item={item} />
+                                ))}
+                            </div>
+                        )}
+                    </main>
+
+                    {/* 푸터 */}
+                    <footer className="bg-white border-t border-slate-200 py-8 mt-12">
+                        <div className="max-w-6xl mx-auto px-4 text-center text-slate-400 text-sm">
+                            <p>© 2024 Easy Marketing Glossary. Designed for simplicity.</p>
+                            <p className="mt-2">데이터 출처: 업로드된 마케팅 가이드 및 용어집</p>
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
